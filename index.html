@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>-ing Words: Action or Thing?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&family=Lexend:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#2C3563;--card:#373D6B;--card2:#3E4475;
+    --ink:#F0F1FF;--muted:#A8B0CE;--accent:#E8A020;
+    --border:#4A5190;--correct:#4CAF7D;--wrong:#E06060;
+    --exp-bg:#1E2550;--blue:#6B9AFF;
+  }
+  body.light {
+    --bg:#F4F5FB;--card:#FFFFFF;--card2:#EEF0FA;
+    --ink:#1A1A2E;--muted:#666888;--accent:#D4880A;
+    --border:#CDD0E8;--correct:#1a6b3c;--wrong:#b81c1c;
+    --exp-bg:#EEF0FA;--blue:#3949AB;
+  }
+  body.rounded{--body-font:'Lexend',sans-serif;--display-font:'Lexend',sans-serif;}
+  body:not(.rounded){--body-font:'DM Sans',sans-serif;--display-font:'Playfair Display',serif;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body-font);font-weight:300;min-height:100vh;transition:background .3s,color .3s;}
+
+  /* TOOLBAR */
+  .toolbar{position:fixed;top:0;right:0;z-index:100;display:flex;gap:8px;padding:12px 16px;}
+  .tool-btn{background:var(--accent);border:1px solid var(--accent);color:#1A1A2E;font-family:var(--body-font);font-size:12px;font-weight:600;padding:6px 14px;cursor:pointer;border-radius:4px;transition:opacity .2s;letter-spacing:.04em;}
+  .tool-btn:hover{opacity:.85;}
+
+  /* BACK BUTTON — used everywhere */
+  .back-btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#1A1A2E;background:var(--accent);border:none;cursor:pointer;font-family:var(--body-font);padding:7px 16px;border-radius:4px;font-weight:600;letter-spacing:.04em;transition:opacity .2s;flex-shrink:0;}
+  .back-btn:hover{opacity:.85;}
+
+  /* HOME */
+  #home{display:block;min-height:100vh;padding:3rem 2rem 2rem;}
+  .home-inner{max-width:660px;margin:0 auto;}
+  .home-title{font-family:var(--display-font);font-size:clamp(2.4rem,7vw,4rem);font-weight:700;color:var(--ink);padding-top:1rem;margin-bottom:.3rem;}
+  .home-title span{color:var(--accent);}
+  .home-sub{font-size:1rem;color:var(--muted);margin-bottom:.3rem;font-style:italic;}
+  .home-credit{font-size:.85rem;color:var(--muted);margin-bottom:2rem;}
+  .home-intro{font-size:1rem;color:var(--ink);margin-bottom:2.5rem;line-height:1.8;max-width:560px;}
+  .section-card{display:flex;align-items:center;gap:1.25rem;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:.85rem;cursor:pointer;transition:border-color .2s,background .2s;}
+  .section-card:hover{border-color:var(--accent);background:var(--card2);}
+  .section-card.gold:hover{border-color:var(--accent);}
+  .section-card.blue:hover{border-color:var(--blue);}
+  .section-icon{font-size:1.5rem;flex-shrink:0;}
+  .section-info{flex:1;}
+  .section-title{font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:.2rem;}
+  .section-title.gold{color:var(--accent);}
+  .section-title.blue{color:var(--blue);}
+  .section-desc{font-size:.88rem;color:var(--muted);}
+  .section-score{font-size:.78rem;font-weight:700;color:var(--accent);background:var(--exp-bg);padding:3px 8px;border-radius:3px;flex-shrink:0;}
+  .section-score.blue{color:var(--blue);}
+  .section-arrow{color:var(--muted);font-size:1.1rem;flex-shrink:0;}
+
+  /* EXPLANATION */
+  #explanation{display:none;min-height:100vh;padding:2.5rem 2rem;}
+  .exp-inner{max-width:680px;margin:0 auto;}
+  .exp-topbar{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;}
+  .exp-word{font-family:var(--display-font);font-size:clamp(2.2rem,6vw,3.5rem);font-weight:700;margin-bottom:.3rem;color:var(--ink);}
+  .exp-subtitle{font-size:1rem;color:var(--muted);margin-bottom:1.75rem;font-style:italic;}
+  .exp-rule{background:var(--exp-bg);border-left:3px solid var(--accent);padding:1rem 1.4rem;margin-bottom:.85rem;border-radius:0 4px 4px 0;}
+  .exp-rule.blue-rule{border-color:var(--blue);}
+  .exp-rule-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.4rem;}
+  .exp-rule-label.blue{color:var(--blue);}
+  .exp-rule-text{font-size:.97rem;line-height:1.8;color:var(--ink);}
+  .exp-rule-text b{font-weight:600;}
+  .exp-example{background:var(--card);border:1px solid var(--border);padding:.8rem 1.2rem;margin-bottom:.6rem;border-radius:4px;font-family:var(--display-font);font-size:.97rem;line-height:1.65;font-style:italic;color:var(--ink);}
+  .exp-btn{background:var(--accent);color:#1A1A2E;border:none;font-family:var(--body-font);font-size:1rem;font-weight:700;padding:13px 40px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;margin-top:1.5rem;transition:opacity .15s;}
+  .exp-btn:hover{opacity:.88;}
+
+  /* QUIZ */
+  #quiz{display:none;min-height:100vh;}
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;gap:1rem;transition:background .3s;}
+  .q-counter{font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex-shrink:0;}
+  .progress-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--accent);transition:width .4s ease;border-radius:2px;}
+  .score-pill{font-size:12px;font-weight:500;color:var(--ink);flex-shrink:0;}
+  .quiz-body{max-width:720px;margin:0 auto;padding:3rem 2rem;}
+  .word-tag{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;}
+  .q-type{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.75rem;}
+  .q-text{font-family:var(--display-font);font-size:clamp(1.25rem,3vw,1.65rem);line-height:1.6;color:var(--ink);margin-bottom:2rem;}
+  .options{display:flex;flex-direction:column;gap:10px;margin-bottom:2rem;}
+  .opt{background:var(--card);border:1.5px solid var(--border);padding:1rem 1.25rem;cursor:pointer;font-family:var(--body-font);font-size:1.05rem;font-weight:400;color:var(--ink);text-align:left;border-radius:4px;transition:border-color .15s,background .15s;line-height:1.5;}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:var(--card2);}
+  .opt.correct{border-color:var(--correct);color:var(--correct);font-weight:500;background:var(--card);}
+  .opt.wrong{border-color:var(--wrong);color:var(--wrong);font-weight:500;background:var(--card);}
+  .opt:disabled{cursor:default;}
+  .feedback{display:none;padding:1rem 1.25rem;border-left:3px solid;margin-bottom:1.5rem;font-size:1rem;line-height:1.7;background:var(--exp-bg);border-radius:0 4px 4px 0;}
+  .feedback.correct{border-color:var(--correct);color:var(--correct);}
+  .feedback.wrong{border-color:var(--wrong);color:var(--wrong);}
+  .next-btn{background:var(--accent);color:#1A1A2E;border:none;font-family:var(--body-font);font-size:1rem;font-weight:700;padding:11px 32px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;display:none;border-radius:4px;transition:opacity .15s;}
+  .next-btn:hover{opacity:.85;}
+
+  /* RESULTS */
+  #results{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:3rem 2rem;text-align:center;}
+  .res-score{font-family:var(--display-font);font-size:clamp(5rem,15vw,9rem);line-height:1;color:var(--accent);margin-bottom:.4rem;}
+  .res-label{font-size:12px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.75rem;}
+  .res-msg{font-family:var(--display-font);font-size:1.5rem;margin-bottom:.75rem;color:var(--ink);}
+  .res-sub{font-size:1rem;color:var(--muted);margin-bottom:2.5rem;max-width:400px;line-height:1.8;}
+  .res-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+  .res-btn{font-family:var(--body-font);font-size:1rem;font-weight:700;padding:12px 32px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;background:var(--accent);color:#1A1A2E;border:none;transition:opacity .15s;}
+  .res-btn:hover{opacity:.85;}
+  .res-btn.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="tool-btn" id="light-btn" onclick="toggleLight()">☀ Light</button>
+  <button class="tool-btn" id="font-btn" onclick="toggleFont()">Rounded</button>
+</div>
+
+<!-- HOME -->
+<div id="home">
+  <div class="home-inner">
+    <div class="home-title"><span>-ing</span> Words</div>
+    <div class="home-sub">Grammar Exercise</div>
+    <div class="home-credit">English Teacher: Tereza Afonso</div>
+    <p class="home-intro">The same -ing ending can do two different jobs. Choose a section, read the explanation, then answer 5 questions.</p>
+
+    <div class="section-card gold" onclick="openSection('gerund')">
+      <span class="section-icon">✦</span>
+      <div class="section-info">
+        <div class="section-title gold">Gerund</div>
+        <div class="section-desc">an action used as a noun</div>
+      </div>
+      <span class="section-score" id="score-gerund" style="display:none"></span>
+      <span class="section-arrow">›</span>
+    </div>
+
+    <div class="section-card blue" onclick="openSection('noun')">
+      <span class="section-icon">◆</span>
+      <div class="section-info">
+        <div class="section-title blue">-ing Noun</div>
+        <div class="section-desc">a thing with a name</div>
+      </div>
+      <span class="section-score blue" id="score-noun" style="display:none"></span>
+      <span class="section-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- EXPLANATION -->
+<div id="explanation">
+  <div class="exp-inner" id="exp-inner"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz">
+  <div class="quiz-top">
+    <button class="back-btn" id="quiz-back" onclick="goBack()">← Back</button>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <span class="q-counter" id="q-counter">1 / 5</span>
+    <span class="score-pill" id="score-pill">Score: 0</span>
+  </div>
+  <div class="quiz-body" id="quiz-body"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="res-score" id="res-score">0</div>
+  <div class="res-label" id="res-label">out of 5</div>
+  <div class="res-msg" id="res-msg"></div>
+  <p class="res-sub" id="res-sub"></p>
+  <div class="res-btns">
+    <button class="res-btn" onclick="retrySection()">Try again</button>
+    <button class="res-btn sec" onclick="goExp()">← Explanation</button>
+    <button class="res-btn sec" onclick="goHome()">Home</button>
+  </div>
+</div>
+
+<script>
+const sections = {
+  gerund: {
+    word:"Gerund",
+    subtitle:"an action or activity used as a noun",
+    color:"gold",
+    rules:[
+      {
+        label:"What is a gerund?",
+        labelClass:"",
+        ruleClass:"",
+        text:"A gerund is a verb ending in <b>-ing</b> that acts as the subject or object of a sentence. It describes an <b>action or activity</b>.",
+        examples:["Swimming is great exercise. (the activity of swimming)", "I enjoy reading novels. (the activity of reading)"]
+      },
+      {
+        label:"How to recognise it",
+        labelClass:"",
+        ruleClass:"",
+        text:"A gerund still behaves like a verb — it can take a <b>direct object</b> and can be modified by an <b>adverb</b>. It does not usually take an article.",
+        examples:["Quickly running downhill is dangerous. (adverb: quickly)", "I enjoy reading novels. (direct object: novels)"]
+      },
+      {
+        label:"Quick test",
+        labelClass:"",
+        ruleClass:"",
+        text:'Ask yourself: <b>"What activity?"</b> If the -ing word answers this question, it is a gerund.',
+        examples:["Swimming is fun. → What activity? Swimming. ✓ Gerund"]
+      }
+    ]
+  },
+  noun: {
+    word:"-ing Noun",
+    subtitle:"an ordinary noun that ends in -ing",
+    color:"blue",
+    rules:[
+      {
+        label:"What is an -ing noun?",
+        labelClass:"blue",
+        ruleClass:"blue-rule",
+        text:"Some -ing words are <b>regular nouns</b> — they name a thing, object or concept. They no longer behave like verbs.",
+        examples:["The building is very old. (a structure)", "The painting was expensive. (an artwork)", "His writings are famous. (written works)"]
+      },
+      {
+        label:"How to recognise it",
+        labelClass:"blue",
+        ruleClass:"blue-rule",
+        text:"An -ing noun behaves like a regular noun — it can take an <b>article</b> (a / the), be <b>plural</b>, and be modified by an <b>adjective</b>.",
+        examples:["The building (article: the)", "His writings (plural)", "A beautiful painting (adjective: beautiful)"]
+      },
+      {
+        label:"Quick test",
+        labelClass:"blue",
+        ruleClass:"blue-rule",
+        text:'Ask yourself: <b>"What thing?"</b> If the -ing word answers this question, it is an -ing noun.',
+        examples:["The building is new. → What thing? A building. ✓ -ing noun"]
+      }
+    ]
+  }
+};
+
+const questions = {
+  gerund:[
+    { type:"Action or thing?", q:"Swimming is great exercise.", highlight:"Swimming", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:0,
+      explanation:"SWIMMING is a gerund. Ask: 'What activity is great exercise?' → Swimming. It describes an activity and could take an object or adverb." },
+    { type:"Action or thing?", q:"I enjoy reading novels.", highlight:"reading", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:0,
+      explanation:"READING is a gerund — it takes a direct object (novels), which shows it is still behaving like a verb. 'I enjoy this activity: reading.'" },
+    { type:"Action or thing?", q:"Running every day is good for your health.", highlight:"Running", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:0,
+      explanation:"RUNNING is a gerund — it is the subject of the sentence and describes the activity. Ask: 'What activity is good for your health?' → Running." },
+    { type:"Action or thing?", q:"Learning a language takes a lot of time.", highlight:"Learning", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:0,
+      explanation:"LEARNING is a gerund. It takes a direct object (a language) — only a verb can do that. Ask: 'What activity takes time?' → Learning." },
+    { type:"Spot the gerund.", q:"Which sentence uses 'smoking' as a gerund?", options:["The smoking area is outside.","Smoking cigarettes is very unhealthy.","There is a no-smoking sign on the door."], correct:1,
+      explanation:"In sentence B, SMOKING is a gerund — it takes a direct object (cigarettes) and is the subject of the sentence. In A and C, 'smoking' is a modifier inside a noun phrase, not an action." }
+  ],
+  noun:[
+    { type:"Action or thing?", q:"The building is very old.", highlight:"building", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:1,
+      explanation:"BUILDING is an -ing noun — it means 'a structure'. It takes the article THE and can take an adjective: 'a tall building'. Ask: 'What thing?' → A building." },
+    { type:"Action or thing?", q:"The painting was very expensive.", highlight:"painting", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:1,
+      explanation:"PAINTING is an -ing noun — it means 'an artwork'. It takes the article THE and could take an adjective: 'a beautiful painting'. Ask: 'What thing?' → A painting." },
+    { type:"Action or thing?", q:"His writings are very famous.", highlight:"writings", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:1,
+      explanation:"WRITINGS is an -ing noun — notice it is PLURAL (writings), which is impossible for a gerund. It means 'his written works' and takes a possessive (his)." },
+    { type:"Action or thing?", q:"She has a very good understanding of grammar.", highlight:"understanding", options:["✦ Gerund — an action","◆ -ing noun — a thing"], correct:1,
+      explanation:"UNDERSTANDING here is an -ing noun. It takes the article A and the adjective GOOD, and functions as a concept she possesses. Compare: 'Understanding grammar is important.' — there it would be a gerund." },
+    { type:"Choose the -ing noun.", q:"Which sentence uses an -ing noun (not a gerund)?", options:["Cooking is my favourite hobby.","The cooking smelled wonderful.","She loves cooking pasta."], correct:1,
+      explanation:"In sentence B, COOKING is an -ing noun — it takes the article THE and refers to the smell of something being cooked (a thing/event). In A it is the subject gerund (the activity), and in C it takes a direct object (pasta) — both gerunds." }
+  ]
+};
+
+let currentSection=null, currentQ=0, sectionScore=0, answered=false;
+let light=false, rounded=false;
+const scores={};
+
+function toggleLight(){light=!light;document.body.classList.toggle('light',light);const b=document.getElementById('light-btn');b.classList.toggle('on',light);b.textContent=light?'🌙 Dark':'☀ Light';}
+function toggleFont(){rounded=!rounded;document.body.classList.toggle('rounded',rounded);document.getElementById('font-btn').classList.toggle('on',rounded);}
+
+function show(id){['home','explanation','quiz','results'].forEach(s=>{document.getElementById(s).style.display='none';});const el=document.getElementById(id);el.style.display=(id==='results')?'flex':'block';}
+
+function goHome(){show('home');updateScoreBadges();}
+function goExp(){openExp(currentSection);}
+function goBack(){goExp();}
+
+function updateScoreBadges(){
+  ['gerund','noun'].forEach(id=>{
+    const el=document.getElementById('score-'+id);
+    if(scores[id]!==undefined){el.textContent=scores[id]+'/5';el.style.display='inline-block';}
+  });
+}
+
+function openSection(id){currentSection=id;openExp(id);}
+
+function openExp(id){
+  show('explanation');
+  const sec=sections[id];
+  const isBlue=id==='noun';
+  let html=`<div class="exp-topbar"><button class="back-btn" onclick="goHome()">← Home</button></div>
+    <div class="exp-word" style="color:${isBlue?'var(--blue)':'var(--accent)'}">${sec.word}</div>
+    <div class="exp-subtitle">${sec.subtitle}</div>`;
+  sec.rules.forEach(r=>{
+    html+=`<div class="exp-rule ${r.ruleClass}">
+      <div class="exp-rule-label ${r.labelClass}">${r.label}</div>
+      <div class="exp-rule-text">${r.text}</div>
+    </div>`;
+    r.examples.forEach(e=>{html+=`<div class="exp-example">${e}</div>`;});
+  });
+  html+=`<button class="exp-btn" onclick="beginQuiz()">${scores[id]!==undefined?'Try again →':'Start questions →'}</button>`;
+  document.getElementById('exp-inner').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+function beginQuiz(){
+  currentQ=0;sectionScore=0;answered=false;
+  show('quiz');renderQuestion();
+}
+
+function renderQuestion(){
+  answered=false;
+  const qs=questions[currentSection];
+  const q=qs[currentQ];
+  const total=qs.length;
+  document.getElementById('q-counter').textContent=`${currentQ+1} / ${total}`;
+  document.getElementById('progress-fill').style.width=`${(currentQ/total)*100}%`;
+  document.getElementById('score-pill').textContent=`Score: ${sectionScore}`;
+
+  let qText=q.q;
+  if(q.highlight){qText=qText.replace(q.highlight,`<span style="color:var(--accent)">${q.highlight}</span>`);}
+
+  let html=`<div class="word-tag">${sections[currentSection].word}</div>
+    <div class="q-type">${q.type}</div>
+    <div class="q-text">${qText}</div>
+    <div class="options">`;
+  q.options.forEach((o,i)=>{html+=`<button class="opt" id="opt-${i}" onclick="choose(${i})">${o}</button>`;});
+  html+=`</div><div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">${currentQ<total-1?'Next question →':'See results →'}</button>`;
+  document.getElementById('quiz-body').innerHTML=html;
+  window.scrollTo(0,0);
+}
+
+function choose(i){
+  if(answered)return;answered=true;
+  const q=questions[currentSection][currentQ];
+  document.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+  const fb=document.getElementById('feedback');
+  if(i===q.correct){sectionScore++;document.getElementById('opt-'+i).classList.add('correct');fb.className='feedback correct';fb.innerHTML=`✓ Correct. ${q.explanation}`;}
+  else{document.getElementById('opt-'+i).classList.add('wrong');document.getElementById('opt-'+q.correct).classList.add('correct');fb.className='feedback wrong';fb.innerHTML=`✗ Not quite. ${q.explanation}`;}
+  fb.style.display='block';document.getElementById('next-btn').style.display='inline-block';
+  document.getElementById('score-pill').textContent=`Score: ${sectionScore}`;
+}
+
+function nextQ(){
+  currentQ++;
+  if(currentQ>=questions[currentSection].length){showResults();}
+  else{renderQuestion();}
+}
+
+function showResults(){
+  scores[currentSection]=sectionScore;
+  show('results');
+  const total=questions[currentSection].length;
+  document.getElementById('res-score').textContent=sectionScore;
+  document.getElementById('res-label').textContent=`out of ${total} · ${sections[currentSection].word}`;
+  const pct=sectionScore/total;
+  let msg,sub;
+  if(pct===1){msg="Perfect.";sub="All five correct. You know this one well.";}
+  else if(pct>=.8){msg="Very good.";sub="Strong result. Check the explanation for anything you missed.";}
+  else if(pct>=.6){msg="Good start.";sub="Re-read the explanation and remember the two questions: 'What activity?' and 'What thing?'";}
+  else{msg="Keep going.";sub="Go back to the explanation — focus on the clues: articles, plurals, and direct objects.";}
+  document.getElementById('res-msg').textContent=msg;
+  document.getElementById('res-sub').textContent=sub;
+  updateScoreBadges();
+}
+
+function retrySection(){beginQuiz();}
+</script>
+</body>
+</html>
